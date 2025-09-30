@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const {MONGODB_URI,PORT} =require('./utils/config');
+const app = require('./app');
 
 
 mongoose
@@ -7,7 +8,9 @@ mongoose
     .then(() => {
         console.log('Connected to MongoDB');
 
-        
+    app.listen(PORT,()=>{
+        console.log(`Server running on port ${PORT}`)
+    })
     })
     .catch(error => {
         console.error('Error connecting to MongoDB:', error.message);
