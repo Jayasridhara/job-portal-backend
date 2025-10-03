@@ -3,18 +3,18 @@ const { register, login, getMe, logout, updateProfile } = require('../controller
 const { isAuthenticated } = require('../middlewares/auth');
 const upload = require('../middlewares/upload');
 const User = require('../models/User');
-const authRoutes=express.Router();
+const authRouter=express.Router();
 
-authRoutes.post('/register',register)
-authRoutes.post('/login',login);
-authRoutes.get('/getMe',isAuthenticated,getMe);
-authRoutes.post('/logout',isAuthenticated,logout);
-authRoutes.put('/profile',isAuthenticated,updateProfile)
+authRouter.post('/register',register)
+authRouter.post('/login',login);
+authRouter.get('/getMe',isAuthenticated,getMe);
+authRouter.post('/logout',isAuthenticated,logout);
+authRouter.put('/profile',isAuthenticated,updateProfile)
 
 // File upload routes
-authRoutes.post('/upload/profile-picture', isAuthenticated, upload.single('profilePicture'), async (req, res) => {
+authRouter.post('/upload/profile-picture', isAuthenticated, upload.single('profilePicture'), async (req, res) => {
     try {
-        if (!req.file) {
+        if (!req.file)   {
             return res.status(400).json({ success: false, message: 'No file uploaded' });
         }
 
@@ -29,4 +29,23 @@ authRoutes.post('/upload/profile-picture', isAuthenticated, upload.single('profi
         res.status(500).json({ success: false, message: error.message });
     }
 });
-module.exports=authRoutes;  
+
+authRouter.post('/upload/resume', isAuthenticated, upload.single('resume'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No file uploaded' });
+        }
+
+        const user = await User.findByIdAndUpdate(req.userId, { resume: req.file.path }, { new: true }).select('-password');
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        res.json({ message: 'Resume uploaded successfully', user });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+module.exports=authRouter;  
